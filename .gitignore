@@ -1,0 +1,14 @@
+.env
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.venv/
+*.epub
+dados/*
+!dados/entrada/
+!dados/saida/
+dados/entrada/*
+dados/saida/*
+!dados/**/.gitkeep

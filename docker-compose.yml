@@ -1,0 +1,36 @@
+name: librimend
+
+services:
+  librimend:
+    build: .
+    image: librimend
+    user: "${PUID:-1000}:${PGID:-1000}"
+    env_file: .env
+    environment:
+      LIBRIMEND_DADOS: /dados
+      LIBRIMEND_API_HOST: 0.0.0.0
+      LIBRIMEND_API_PORTA: 8090
+    volumes: ["./dados:/dados"]
+    # Só esta máquina acessa a API. Para outra máquina, use VPN ou um proxy com HTTPS.
+    ports: ["127.0.0.1:${API_PORTA:-8090}:8090"]
+    restart: unless-stopped
+    mem_limit: 1g
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  # Opcional: biblioteca com site. Ligar com: docker compose --profile biblioteca up -d
+  # e LIBRIMEND_EXPORTAR=sim no .env. Os livros prontos entram sozinhos.
+  biblioteca:
+    profiles: [biblioteca]
+    image: crocodilestick/calibre-web-automated:v4.0.8
+    environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-America/Sao_Paulo}
+    volumes:
+      - ./dados/calibre/config:/config
+      - ./dados/calibre/biblioteca:/calibre-library
+      - ./dados/saida:/cwa-book-ingest
+    ports: ["${BIBLIOTECA_PORTA:-8083}:8083"]
+    restart: unless-stopped
+    mem_limit: 1536m

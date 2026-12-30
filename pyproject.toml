@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "librimend"
+version = "0.1.0"
+description = "Revisa e-books EPUB em português: palavras partidas, falas, sumário e dados do livro."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+
+[project.scripts]
+librimend = "librimend.__main__:main"
+
+[project.urls]
+Repository = "https://github.com/LeonardoSteinke/librimend"
+
+[tool.setuptools]
+packages = ["librimend"]
