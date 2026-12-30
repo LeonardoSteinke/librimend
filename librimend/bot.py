@@ -1,12 +1,12 @@
 """Bot do Telegram próprio do Librimend. Opcional: só liga se houver token."""
 import json, logging, os, secrets, tempfile, time, urllib.error, urllib.request
 
-from . import kindle, revisao
+from . import formatos, kindle, revisao
 from .revisao import Falha
 from .servico import NaoAchei
 
 LIMITE = 20 * 2**20                                 # o Telegram não deixa bots baixarem mais que isso
-AJUDA = ('📚 Mande um livro em EPUB (até 20 MB) e eu devolvo revisado.\n\n'
+AJUDA = ('📚 Mande um livro em {formatos} (até 20 MB) e eu devolvo revisado.\n\n'
          '/livros mostra os seus livros\n'
          '/kindle voce@kindle.com define para onde enviar\n'
          '/ajuda mostra esta mensagem')
@@ -87,7 +87,7 @@ class Bot:
         try:
             if m.get('document'): return self.recebe(chat, m['document'])
             comando, _, resto = texto.partition(' '); comando = comando.partition('@')[0]
-            if comando in ('/start', '/ajuda', '/help'): return self.diz(chat, AJUDA)
+            if comando in ('/start', '/ajuda', '/help'): return self.diz(chat, AJUDA.format(formatos='EPUB, MOBI, AZW3 e outros formatos' if formatos.conversor() else 'EPUB'))
             if comando == '/livros':
                 ls = self.s.lista(chat)[:15]
                 return self.diz(chat, 'Seus livros:' if ls else 'Você ainda não mandou nenhum livro.', *[[(f'{l["titulo"][:45]} · {l["estado"]}', f'ver:{l["id"]}')] for l in ls])
@@ -98,7 +98,7 @@ class Bot:
             alvo = (m.get('reply_to_message') or {}).get('text', '').rpartition('#')[2].split('-')
             if len(alvo) == 2 and texto and not texto.startswith('/'):
                 self._meu(chat, alvo[0]); l = self.s.responde(alvo[0], alvo[1], texto); return self.diz(chat, self.faltam(l))
-            self.diz(chat, AJUDA)
+            self.diz(chat, AJUDA.format(formatos='EPUB, MOBI, AZW3 e outros formatos' if formatos.conversor() else 'EPUB'))
         except (Falha, NaoAchei) as e: self.diz(chat, f'⚠️ {str(e)[:1].upper()}{str(e)[1:]}.')
 
     def faltam(self, l):
@@ -107,7 +107,7 @@ class Bot:
 
     def recebe(self, chat, doc):
         nome = os.path.basename(doc.get('file_name') or 'livro.epub')
-        if not nome.lower().endswith('.epub'): raise Falha('por enquanto só reviso EPUB')
+        formatos.confere(nome)
         if doc.get('file_size', 0) > LIMITE: raise Falha('o Telegram só me deixa baixar até 20 MB; coloque o arquivo na pasta de entrada')
         f = self.chama('getFile', file_id=doc['file_id'])
         with tempfile.NamedTemporaryFile(prefix='librimend-') as t:

@@ -20,3 +20,4 @@ jobs:
       - uses: actions/checkout@v4
       - run: docker build -t librimend .
       - run: docker run --rm librimend --version
+      - run: docker build -t librimend-formatos --build-arg FORMATOS=sim . && docker run --rm --entrypoint ebook-convert librimend-formatos --version

@@ -19,7 +19,7 @@ Todas as rotas, menos `/saude`, pedem o cabeçalho `Authorization: Bearer <LIBRI
 
 | Rota | O que faz |
 |---|---|
-| `POST /livros?nome=x.epub&dono=ana` | envia o EPUB no corpo (até 100 MB) e devolve o `id` |
+| `POST /livros?nome=x.epub&dono=ana` | envia o livro no corpo (até 100 MB) e devolve o `id`; a extensão em `nome` diz o formato |
 | `GET /livros?dono=ana` | lista os livros |
 | `GET /livros/{id}` | estado, correções, avisos e perguntas |
 | `POST /livros/{id}/respostas` | `{"pergunta": "0", "resposta": "s"}` |

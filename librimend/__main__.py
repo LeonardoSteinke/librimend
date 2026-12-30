@@ -1,7 +1,7 @@
 """Linha de comando: python -m librimend -h"""
-import argparse, json, logging, os, sys, threading
+import argparse, json, logging, os, sys, tempfile, threading
 
-from . import __version__, api, bot, epub, ia, revisao
+from . import __version__, api, bot, epub, formatos, ia, revisao
 from .config import Config
 from .servico import Servico
 
@@ -18,6 +18,12 @@ def servidor(cfg):
 
 
 def revisar(a, cfg):
+    if formatos.confere(a.entrada) == 'epub': return _revisar(a, cfg)
+    with tempfile.TemporaryDirectory(prefix='librimend-') as d:
+        print('Convertendo para EPUB…', file=sys.stderr); formatos.converte(a.entrada, d + '/livro.epub'); a.entrada = d + '/livro.epub'; _revisar(a, cfg)
+
+
+def _revisar(a, cfg):
     f = None if a.sem_ia else ia.cria(cfg)
     base = revisao.vocabulario(dicionario=a.dicionario or cfg.dicionario)
     if not base: print('Aviso: nenhum dicionário de português encontrado; palavras partidas podem passar. No Debian/Ubuntu: apt install wbrazilian', file=sys.stderr)

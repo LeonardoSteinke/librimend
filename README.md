@@ -7,9 +7,9 @@
   <a href="https://buymeacoffee.com/leonardosteinke"><img src="https://img.shields.io/badge/apoiar-um%20caf%C3%A9-ffdd00?logo=buymeacoffee&logoColor=black" alt="Apoiar com um café"></a>
 </p>
 
-Sabe aquele e-book com palavras par tidas no meio, falas entre aspas misturadas com travessão e um sumário que não funciona? O Librimend conserta. Você manda o EPUB, ele revisa, pergunta quando tem dúvida e devolve pronto para ler no Kindle ou em qualquer leitor.
+Sabe aquele e-book com palavras par tidas no meio, falas entre aspas misturadas com travessão e um sumário que não funciona? O Librimend conserta. Você manda o livro, ele revisa, pergunta quando tem dúvida e devolve pronto para ler no Kindle ou em qualquer leitor.
 
-*Librimend proofreads EPUB books written in Portuguese: broken words, dialogue marks, table of contents and metadata. The AI only suggests; every change is checked by code. Docs are in Portuguese.*
+*Librimend proofreads e-books written in Portuguese (EPUB, plus MOBI, AZW3 and others through Calibre): broken words, dialogue marks, table of contents and metadata. The AI only suggests; every change is checked by code. Docs are in Portuguese.*
 
 ## Antes e depois
 
@@ -81,9 +81,16 @@ docker compose up -d --build
 
 Copie um EPUB para `dados/entrada` e ele entra na fila. O passo a passo, com bot e Kindle, está em [docs/ISOLADO.md](docs/ISOLADO.md).
 
+### Outros formatos
+
+O Librimend trabalha em EPUB. Com o [Calibre](https://calibre-ebook.com) instalado, ele também abre MOBI, AZW, AZW3, PRC, FB2, DOCX, ODT, RTF, LIT e PDB: converte na entrada e devolve **em EPUB**, que o envio ao Kindle aceita.
+
+- **No terminal:** `sudo apt install calibre`.
+- **No Docker:** ponha `FORMATOS=sim` no `.env` e rode `docker compose up -d --build`. A imagem passa de 184 MB para 2 GB.
+
 ## Bom saber
 
-- **Só EPUB em português.** Não abre livro com DRM nem lê PDF escaneado.
+- **Só livros em português.** Não abre livro com DRM nem PDF, porque a conversão de PDF estraga o texto.
 - **Privacidade.** Com IA ligada, trechos do livro vão para o provedor que você escolher. Sem IA, nada sai da sua máquina, mas só as correções mecânicas são feitas.
 - **Custo.** O uso da IA é cobrado pelo seu provedor, na sua chave.
 - **Não é perfeito.** Uma palavra lida errado que também exista em português pode passar.

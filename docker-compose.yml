@@ -2,7 +2,9 @@ name: librimend
 
 services:
   librimend:
-    build: .
+    build:
+      context: .
+      args: { FORMATOS: "${FORMATOS:-}" }
     image: librimend
     user: "${PUID:-1000}:${PGID:-1000}"
     env_file: .env

@@ -1,4 +1,4 @@
-import http.server, json, os, tempfile, threading, unittest, urllib.error, urllib.request
+import http.server, json, os, shutil, tempfile, threading, unittest, urllib.error, urllib.request
 from unittest.mock import patch
 
 from librimend import api, bot, ia, kindle
@@ -41,6 +41,23 @@ class Fluxo(Base):
     def test_falha_nao_entrega_livro_alterado(self):
         with patch('librimend.revisao.confere', side_effect=Falha('texto mudou')): l = self.pronto()
         self.assertEqual((l['estado'], textos(self.s.arquivo(l['id']))), ('falhou', textos(self.d + 'a.epub')))
+
+    def test_outros_formatos(self):
+        with open(self.d + 'a.mobi', 'wb') as f: f.write(b'mobi')
+        with patch('librimend.formatos.conversor', return_value=None):
+            for n in ('a.mobi', 'a.pdf', 'a.zip'):
+                with self.assertRaises(Falha): self.s.adiciona(self.d + 'a.mobi', n)
+        with patch('librimend.formatos.conversor', return_value='x'), patch('librimend.formatos.converte', side_effect=lambda o, d: shutil.copyfile(self.d + 'a.epub', d)) as c:
+            i = self.s.adiciona(self.d + 'a.mobi', 'a.mobi', '7')['id']
+            with self.assertRaises(Falha): self.s.arquivo(i)
+            self.s.processa(i); self.s.revisa_de_novo(i); self.s.processa(i); self.assertEqual(c.call_count, 1)
+        self.assertEqual(self.s.livro(i)['estado'], 'pronto'); self.s.desfaz(i); self.assertEqual(textos(self.s.arquivo(i)), textos(self.d + 'a.epub'))
+
+    def test_conversao_que_falha(self):
+        with open(self.d + 'a.mobi', 'wb') as f: f.write(b'mobi')
+        with patch('librimend.formatos.conversor', return_value='/bin/false'):
+            i = self.s.adiciona(self.d + 'a.mobi', 'a.mobi', '7')['id']; self.s.processa(i)
+        l = self.s.livro(i); self.assertEqual(l['estado'], 'falhou'); self.assertIn('converter', l['erro'])
 
     def test_kindle(self):
         for e, ok in (('a@kindle.com', 1), ('a.b@free.kindle.com', 1), ('a@gmail.com', 0), ('a@kindle.com\nBcc: b@x.com', 0), ('', 0)): self.assertEqual(kindle.valido(e), bool(ok))

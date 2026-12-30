@@ -1,5 +1,7 @@
 FROM python:3.13-slim
-RUN apt-get update && apt-get install -y --no-install-recommends wbrazilian && rm -rf /var/lib/apt/lists/*
+# FORMATOS=sim instala o Calibre, que abre MOBI, AZW3 e outros (a imagem chega a 2 GB)
+ARG FORMATOS=
+RUN apt-get update && apt-get install -y --no-install-recommends wbrazilian $([ "$FORMATOS" = sim ] && echo calibre) && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY librimend ./librimend
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 LIBRIMEND_DADOS=/dados LIBRIMEND_API_HOST=0.0.0.0

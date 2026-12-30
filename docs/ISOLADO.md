@@ -1,6 +1,6 @@
 # Usar sozinho, com bot próprio
 
-No fim deste guia você manda um EPUB pelo Telegram e recebe o livro revisado. Precisa de um computador ou servidor com Docker que fique ligado.
+No fim deste guia você manda um livro pelo Telegram e recebe o livro revisado. Precisa de um computador ou servidor com Docker que fique ligado.
 
 ## 1. Baixar e configurar
 
@@ -10,7 +10,7 @@ cp .env.example .env
 sed -i "s/^LIBRIMEND_API_TOKEN=.*/LIBRIMEND_API_TOKEN=$(openssl rand -hex 32)/" .env
 ```
 
-Se o seu usuário no servidor não for o 1000 (`id -u`), ajuste `PUID` e `PGID`.
+Se o seu usuário no servidor não for o 1000 (`id -u`), ajuste `PUID` e `PGID`. Para abrir também MOBI, AZW3 e outros, ponha `FORMATOS=sim`.
 
 ## 2. Criar o bot
 
@@ -54,7 +54,7 @@ O site abre na porta 8083 da máquina, visível para a sua rede; troque a senha 
 
 | No bot | O que faz |
 |---|---|
-| mandar um EPUB | revisa e devolve (até 20 MB, limite do Telegram) |
+| mandar um livro | revisa e devolve (até 20 MB, limite do Telegram) |
 | `/livros` | lista os seus livros |
 | `/kindle endereço` | define o Kindle |
 | responder a uma dúvida | usa o seu texto no lugar da sugestão |
@@ -76,4 +76,4 @@ tar czf librimend-backup.tar.gz .env dados             # backup
 | O bot não responde | token errado, ou o seu ID fora da lista |
 | `Telegram respondeu 409` | outro programa está usando o mesmo token |
 | "sem IA" no aviso do livro | chave, modelo ou cota do provedor; o log mostra o motivo |
-| Arquivo virou `.recusado` | não é um EPUB válido, tem DRM ou passa de 100 MB |
+| Arquivo virou `.recusado` | não é um livro válido, tem DRM, passa de 100 MB ou o formato exige `FORMATOS=sim` |

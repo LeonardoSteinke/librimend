@@ -1,7 +1,7 @@
 """Guarda os livros, revisa em fila e avisa quem estiver ouvindo (bot, webhook)."""
 import json, logging, os, queue, re, secrets, shutil, tempfile, threading, time, urllib.request, zipfile
 
-from . import epub as R, kindle, revisao
+from . import epub as R, formatos, kindle, revisao
 from .revisao import Falha
 
 MAX_ARQUIVO, MAX_ABERTO = 100 * 2**20, 1024 * 2**20
@@ -46,26 +46,33 @@ class Servico:
 
     def arquivo(self, i):
         self.livro(i); p = self._arq(i, 'atual.epub')
-        return p if os.path.exists(p) else self._arq(i, 'original.epub')
+        if not os.path.exists(p): p = self._arq(i, 'original.epub')
+        if not os.path.exists(p): raise Falha('o livro ainda não foi convertido para EPUB')
+        return p
 
     # ---------- ações ----------
     def adiciona(self, origem, nome='', dono=''):
-        """Copia o EPUB para a biblioteca e o coloca na fila. Devolve o registro do livro."""
-        try:
-            if os.path.getsize(origem) > MAX_ARQUIVO: raise Falha('o arquivo passa de 100 MB')
-            with zipfile.ZipFile(origem) as z:
-                if sum(x.file_size for x in z.infolist()) > MAX_ABERTO or len(z.infolist()) > 20000: raise Falha('o arquivo é grande demais depois de aberto')
-                if 'META-INF/encryption.xml' in z.namelist() and 'META-INF/rights.xml' in z.namelist(): raise Falha('o livro tem DRM')
-            meta = revisao.le_meta(origem)
-        except Falha: raise
-        except Exception: raise Falha('o arquivo não é um EPUB válido') from None
+        """Copia o livro para a biblioteca e o coloca na fila. Devolve o registro do livro."""
+        if os.path.getsize(origem) > MAX_ARQUIVO: raise Falha('o arquivo passa de 100 MB')
+        ext = formatos.confere(nome)                 # outros formatos são convertidos na fila
+        meta = self._abre(origem) if ext == 'epub' else {'titulo': '', 'autor': ''}
         if not dono and len(self.cfg.telegram_ids) == 1: dono = next(iter(self.cfg.telegram_ids))   # pasta e API aparecem no bot de quem é o único dono
         i = secrets.token_hex(6); os.makedirs(self._arq(i, ''))
-        shutil.copyfile(origem, self._arq(i, 'original.epub'))
-        l = {'id': i, 'titulo': meta['titulo'] or os.path.splitext(os.path.basename(nome))[0] or 'Sem título', 'autor': meta['autor'], 'dono': str(dono),
+        shutil.copyfile(origem, self._arq(i, 'original.' + ext))
+        l = {'id': i, 'titulo': meta['titulo'] or os.path.splitext(os.path.basename(nome))[0] or 'Sem título', 'autor': meta['autor'], 'dono': str(dono), 'formato': ext,
              'criado': time.time(), 'estado': 'na fila', 'erro': '', 'feito': [], 'avisos': [], 'com_ia': False, 'perguntas': {}}
         self._grava(l); self.fila.put(i)
         return l
+
+    def _abre(self, epub):
+        """Recusa EPUB inválido, com DRM ou grande demais. Devolve os dados do livro."""
+        try:
+            with zipfile.ZipFile(epub) as z:
+                if sum(x.file_size for x in z.infolist()) > MAX_ABERTO or len(z.infolist()) > 20000: raise Falha('o arquivo é grande demais depois de aberto')
+                if 'META-INF/encryption.xml' in z.namelist() and 'META-INF/rights.xml' in z.namelist(): raise Falha('o livro tem DRM')
+            return revisao.le_meta(epub)
+        except Falha: raise
+        except Exception: raise Falha('o arquivo não é um EPUB válido') from None
 
     def processa(self, i):
         with self.trava:
@@ -73,6 +80,8 @@ class Servico:
         self._avisa('revisando', l)
         orig = self._arq(i, 'original.epub'); ini = time.time()
         try:
+            if not os.path.exists(orig):
+                formatos.converte(self._arq(i, 'original.' + l['formato']), orig + '.tmp'); self._abre(orig + '.tmp'); os.replace(orig + '.tmp', orig)
             with tempfile.TemporaryDirectory(prefix='librimend-') as d:
                 meta = revisao.le_meta(orig); meta['titulo'] = meta['titulo'] or l['titulo']
                 prontos = [self._arq(x['id'], 'atual.epub') for x in self.lista() if x['id'] != i and x['estado'] == 'pronto']
@@ -172,7 +181,7 @@ class Servico:
             agora = {}
             for n in os.listdir(self.entrada):
                 p = os.path.join(self.entrada, n)
-                if n.startswith('.') or not n.lower().endswith('.epub') or not os.path.isfile(p): continue
+                if n.startswith('.') or not n.lower().endswith(tuple('.' + x for x in ('epub', 'pdf', *formatos.OUTROS))) or not os.path.isfile(p): continue
                 st = os.stat(p); agora[n] = (st.st_size, st.st_mtime)
                 if antes.get(n) != agora[n]: continue
                 try: self.adiciona(p, n); os.unlink(p)
