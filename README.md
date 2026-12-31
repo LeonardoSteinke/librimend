@@ -5,6 +5,7 @@
   <img src="https://img.shields.io/badge/python-3.11%2B-1f3a3d" alt="Python 3.11 ou mais novo">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licen%C3%A7a-MIT-d9603b" alt="Licença MIT"></a>
   <a href="https://buymeacoffee.com/leonardosteinke"><img src="https://img.shields.io/badge/apoiar-um%20caf%C3%A9-ffdd00?logo=buymeacoffee&logoColor=black" alt="Apoiar com um café"></a>
+  <a href="https://www.linkedin.com/in/leonardo-steinke/"><img src="https://img.shields.io/badge/LinkedIn-conectar-0a66c2" alt="Conectar no LinkedIn"></a>
 </p>
 
 Sabe aquele e-book com palavras par tidas no meio, falas entre aspas misturadas com travessão e um sumário que não funciona? O Librimend conserta. Você manda o livro, ele revisa, pergunta quando tem dúvida e devolve pronto para ler no Kindle ou em qualquer leitor.
@@ -105,6 +106,10 @@ Achou um erro? [Abra uma issue](https://github.com/LeonardoSteinke/librimend/iss
 O Librimend é gratuito. Se ele salvou a sua leitura, um café ajuda a mantê-lo:
 
 <a href="https://buymeacoffee.com/leonardosteinke"><img src="https://img.shields.io/badge/Me%20pague%20um%20caf%C3%A9-ffdd00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Me pague um café"></a>
+
+## Contato
+
+Feito por Leonardo Steinke. Vamos nos conectar no [LinkedIn](https://www.linkedin.com/in/leonardo-steinke/).
 
 ## Licença
 
